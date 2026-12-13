@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tashahhud Quest</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { background: linear-gradient(135deg,#f8fafc,#fffbeb,#ecfdf5); min-height:100vh; }
+    .arabic { font-family:'Amiri',serif; direction:rtl; line-height:2.1; }
+    .card { box-shadow:0 10px 30px rgba(15,118,110,.10); }
+  </style>
+</head>
+<body class="text-slate-800">
+  <header class="sticky top-0 z-20 bg-white/95 border-b-2 border-amber-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-300 flex items-center justify-center text-2xl">🕌</div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black text-emerald-900">Tashahhud Quest</h1>
+          <p class="text-xs font-bold text-slate-500">Interactive Salah learning for ages 7–15</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 font-black text-amber-700">⭐ <span id="stars">0</span></div>
+        <button onclick="shareApp()" class="rounded-xl bg-amber-400 px-3 py-2 font-black text-emerald-950">🔗 <span class="hidden sm:inline">Share</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-6">
+    <nav class="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-5">
+      <button onclick="showTab('learn')" class="tab bg-emerald-700 text-white" data-tab="learn">📖 Memorize</button>
+      <button onclick="showTab('builder')" class="tab bg-white text-emerald-900" data-tab="builder">🧩 Builder</button>
+      <button onclick="showTab('practice')" class="tab bg-white text-emerald-900" data-tab="practice">🪑 Posture</button>
+      <button onclick="showTab('quiz')" class="tab bg-white text-emerald-900" data-tab="quiz">🏆 Quiz</button>
+      <button onclick="resetProgress()" class="bg-slate-100 text-slate-700 font-black">🔄 Reset</button>
+    </nav>
+
+    <section id="learn" class="tab-content space-y-5">
+      <div class="card bg-white border-2 border-emerald-100 rounded-3xl p-5">
+        <span class="text-xs font-black uppercase text-emerald-700">Step 1 • Listen and repeat</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-emerald-950 mt-1">Memorize Tashahhud in 4 parts</h2>
+        <p class="text-slate-600 font-bold mt-2">Listen, read the meaning, and tap “I said it” three times for each part.</p>
+      </div>
+      <div id="parts" class="space-y-4"></div>
+    </section>
+
+    <section id="builder" class="tab-content hidden space-y-5">
+      <div class="card bg-white border-2 border-sky-100 rounded-3xl p-5">
+        <span class="text-xs font-black uppercase text-sky-700">Step 2 • Build the sentence</span>
+        <h2 class="text-2xl font-black text-emerald-950 mt-1">Put the phrases in the correct order</h2>
+        <p id="builderHint" class="text-slate-600 font-bold mt-2"></p>
+        <div class="flex gap-2 mt-4">
+          <button onclick="speak(parts[builderIndex].arabic)" class="rounded-xl bg-emerald-100 px-4 py-2 font-black text-emerald-800">🔊 Listen</button>
+          <button onclick="loadBuilder()" class="rounded-xl bg-slate-100 px-4 py-2 font-black text-slate-700">🔄 Reset</button>
+        </div>
+        <div id="answer" dir="rtl" class="min-h-24 mt-5 rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50 p-4 flex flex-wrap justify-center items-center gap-2"></div>
+        <p class="text-xs font-black uppercase text-slate-400 mt-5 mb-2">Choose blocks</p>
+        <div id="bank" dir="rtl" class="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex flex-wrap justify-center gap-3"></div>
+        <div id="builderFeedback" class="hidden mt-4"></div>
+      </div>
+    </section>
+
+    <section id="practice" class="tab-content hidden space-y-5">
+      <div class="card bg-white border-2 border-teal-100 rounded-3xl p-5">
+        <span class="text-xs font-black uppercase text-teal-700">Step 3 • Sunnah posture</span>
+        <h2 class="text-2xl font-black text-emerald-950 mt-1">When should you sit?</h2>
+        <div class="grid sm:grid-cols-3 gap-3 mt-5">
+          <button onclick="practice('Fajr','2 Rak’ahs','Sit once after the 2nd Rak’ah for the Final Tashahhud.',this)" class="practice-btn rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-5 font-black">🌅 Fajr<br><span class="text-sm">2 Rak’ahs</span></button>
+          <button onclick="practice('Maghrib','3 Rak’ahs','Sit after the 2nd Rak’ah briefly, then stand; sit again after the 3rd Rak’ah.',this)" class="practice-btn rounded-2xl bg-white border-2 border-slate-200 p-5 font-black">🌇 Maghrib<br><span class="text-sm">3 Rak’ahs</span></button>
+          <button onclick="practice('Dhuhr / Asr / Isha','4 Rak’ahs','Sit after the 2nd Rak’ah briefly, then stand; sit again after the 4th Rak’ah.',this)" class="practice-btn rounded-2xl bg-white border-2 border-slate-200 p-5 font-black">☀️ 4-Rak’ah Salah<br><span class="text-sm">Dhuhr / Asr / Isha</span></button>
+        </div>
+        <div id="practiceResult" class="hidden mt-5 rounded-2xl bg-teal-900 text-white p-5 text-center"></div>
+      </div>
+    </section>
+
+    <section id="quiz" class="tab-content hidden space-y-5">
+      <div class="card bg-white border-2 border-amber-100 rounded-3xl p-5 sm:p-7">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-black uppercase text-amber-700">Step 4 • Final quiz</span>
+          <span id="quizCounter" class="rounded-full bg-emerald-900 text-amber-300 px-3 py-1 text-xs font-black">1 / 5</span>
+        </div>
+        <div class="text-center mt-4">
+          <div id="quizEmoji" class="text-5xl">☝️</div>
+          <h2 id="quizQuestion" class="text-xl sm:text-2xl font-black text-emerald-950 mt-2"></h2>
+        </div>
+        <div id="quizOptions" class="grid gap-3 max-w-2xl mx-auto mt-5"></div>
+        <div id="quizResult" class="hidden text-center mt-5 font-black"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 left-5 right-5 sm:left-auto sm:w-96 rounded-2xl bg-emerald-900 text-white p-4 shadow-2xl border-2 border-amber-300 translate-y-32 opacity-0 transition z-30">
+    <strong id="toastTitle" class="text-amber-300"></strong>
+    <p id="toastText" class="text-sm"></p>
+  </div>
+
+  <footer class="text-center text-xs text-slate-500 font-bold py-5 px-4">Based on authentic wording from Sahih al-Bukhari 6265 and Sahih Muslim 402 • May Allah accept your Salah 🤲</footer>
+
+  <script>
+    const parts = [
+      {badge:'Part 1 • Praising Allah', arabic:'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ', translit:'At-tahiyyatu lillahi was-salawatu wat-tayyibat.', meaning:'All greetings, prayers, and good things belong to Allah.', repeat:0, chunks:['التَّحِيَّاتُ لِلَّهِ','وَالصَّلَوَاتُ','وَالطَّيِّبَاتُ']},
+      {badge:'Part 2 • Peace upon the Prophet', arabic:'السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ', translit:"As-salamu 'alayka ayyuhan-nabiyyu wa rahmatullahi wa barakatuh.", meaning:"Peace be upon you, O Prophet, and Allah's mercy and blessings.", repeat:0, chunks:['السَّلَامُ عَلَيْكَ','أَيُّهَا النَّبِيُّ','وَرَحْمَةُ اللَّهِ','وَبَرَكَاتُهُ']},
+      {badge:'Part 3 • Peace upon the righteous', arabic:'السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ', translit:"As-salamu 'alayna wa 'ala 'ibadillahis-salihin.", meaning:"Peace be upon us and upon Allah's righteous servants.", repeat:0, chunks:['السَّلَامُ عَلَيْنَا','وَعَلَى عِبَادِ اللَّهِ','الصَّالِحِينَ']},
+      {badge:'Part 4 • Two testimonies', arabic:'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ', translit:"Ash-hadu an la ilaha illallah, wa ash-hadu anna Muhammadan 'abduhu wa rasuluh.", meaning:'I bear witness there is no god except Allah, and Muhammad is His servant and Messenger.', repeat:0, chunks:['أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ','وَأَشْهَدُ أَنَّ مُحَمَّدًا','عَبْدُهُ وَرَسُولُهُ']}
+    ];
+    let stars = 0, builderIndex = 0, selected = [];
+    const saved = JSON.parse(localStorage.getItem('tashahhudQuest') || 'null');
+    if(saved) { stars=saved.stars||0; parts.forEach((p,i)=>p.repeat=saved.repeat?.[i]||0); }
+
+    function save(){ localStorage.setItem('tashahhudQuest',JSON.stringify({stars,repeat:parts.map(p=>p.repeat)})); document.getElementById('stars').textContent=stars; }
+    function toast(title,text){ const t=document.getElementById('toast'); document.getElementById('toastTitle').textContent=title; document.getElementById('toastText').textContent=text; t.classList.remove('translate-y-32','opacity-0'); setTimeout(()=>t.classList.add('translate-y-32','opacity-0'),2800); }
+    function award(n,text){ stars+=n; save(); toast(`+${n} star${n>1?'s':''}!`,text); }
+    function speak(text){ if(!('speechSynthesis' in window))return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='ar-SA'; u.rate=.75; const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('ar')); if(v)u.voice=v; speechSynthesis.speak(u); }
+    function shareApp(){ navigator.clipboard?.writeText(location.href).then(()=>toast('Link copied','Share it with your students!')).catch(()=>toast('Share link','Copy the address bar link.')); }
+
+    function showTab(name){ document.querySelectorAll('.tab-content').forEach(s=>s.classList.add('hidden')); document.getElementById(name).classList.remove('hidden'); document.querySelectorAll('.tab').forEach(b=>b.className='tab bg-white text-emerald-900'); const active=document.querySelector(`[data-tab="${name}"]`); if(active)active.className='tab bg-emerald-700 text-white'; if(name==='builder')loadBuilder(); if(name==='quiz')renderQuiz(); window.scrollTo({top:0,behavior:'smooth'}); }
+    document.querySelectorAll('.tab').forEach(b=>b.className=b.className+' rounded-xl px-2 py-3 text-xs sm:text-sm font-black');
+
+    function renderParts(){
+      const el=document.getElementById('parts'); el.innerHTML='';
+      parts.forEach((p,i)=>{
+        const done=p.repeat>=3;
+        el.insertAdjacentHTML('beforeend',`
+          <article class="card bg-white rounded-3xl border-2 ${done?'border-amber-400':'border-emerald-100'} p-5">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-900">${p.badge}</span>
+              <button onclick="speak(parts[${i}].arabic)" class="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-black text-white">🔊 Listen slowly</button>
+            </div>
+            <p class="arabic text-2xl sm:text-4xl font-bold text-center text-emerald-950 my-4">${p.arabic}</p>
+            <p class="text-center text-amber-700 text-base font-black">${p.translit}</p>
+            <p class="mt-3 rounded-2xl bg-emerald-50 p-3 text-center text-sm font-black text-slate-700">“${p.meaning}”</p>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+              <div class="font-black">${p.repeat>=1?'🟢':'⚪'} ${p.repeat>=2?'🟢':'⚪'} ${p.repeat>=3?'🌟':'⚪'} <span class="text-xs text-slate-500">${p.repeat}/3</span></div>
+              <button onclick="repeatPart(${i})" class="rounded-xl ${done?'bg-amber-400':'bg-emerald-700'} px-4 py-2 text-xs font-black ${done?'text-emerald-950':'text-white'}">${done?'✅ Memorized':'🗣️ I Said It'}</button>
+            </div>
+          </article>`);
+      });
+    }
+    function repeatPart(i){ const p=parts[i]; speak(p.arabic); if(p.repeat<3){p.repeat++; if(p.repeat===3)award(1,'You practiced this part three times!'); save(); renderParts();}else toast('Already memorized','Try the Builder game next!'); }
+
+    let bank=[];
+    function loadBuilder(){ selected=[]; const chunks=parts[builderIndex].chunks.map((ar,i)=>({ar,i,used:false})); for(let i=chunks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[chunks[i],chunks[j]]=[chunks[j],chunks[i]];} if(chunks.every((c,i)=>c.i===i)&&chunks.length>1)[chunks[0],chunks[1]]=[chunks[1],chunks[0]]; bank=chunks; document.getElementById('builderHint').textContent=parts[builderIndex].meaning; document.getElementById('builderFeedback').classList.add('hidden'); renderBuilder(); }
+    function renderBuilder(){ const answer=document.getElementById('answer'), b=document.getElementById('bank'); answer.innerHTML=''; b.innerHTML=''; selected.forEach((c,i)=>{answer.insertAdjacentHTML('beforeend',`<button onclick="removeChunk(${i})" class="arabic rounded-xl bg-emerald-700 text-white px-4 py-2 text-xl font-bold">${c.ar}</button>`)}); bank.forEach((c,i)=>{if(!c.used)b.insertAdjacentHTML('beforeend',`<button onclick="pickChunk(${i})" class="arabic rounded-xl bg-white border-2 border-amber-400 px-4 py-2 text-xl font-bold text-emerald-950">${c.ar}</button>`)}); if(!selected.length)answer.innerHTML='<span class="text-slate-400 text-sm">Tap blocks in the correct order</span>'; }
+    function pickChunk(i){bank[i].used=true;selected.push(bank[i]);speak(bank[i].ar);renderBuilder();checkBuilder();}
+    function removeChunk(i){const c=selected.splice(i,1)[0];bank[c.i].used=false;document.getElementById('builderFeedback').classList.add('hidden');renderBuilder();}
+    function checkBuilder(){ if(selected.length!==parts[builderIndex].chunks.length)return; const ok=selected.every((c,i)=>c.i===i); const f=document.getElementById('builderFeedback'); f.classList.remove('hidden'); if(ok){f.className='mt-4 rounded-2xl bg-emerald-100 border-2 border-emerald-400 p-4 text-center'; award(2,'You built the sentence in the correct order!'); f.innerHTML=builderIndex<3?`<strong class="block text-emerald-800 text-lg">Masha’Allah! Perfect order!</strong><button onclick="builderIndex++;loadBuilder()" class="mt-3 rounded-xl bg-emerald-700 text-white px-5 py-2 font-black">Next part ➡️</button>`:`<strong class="block text-emerald-800 text-lg">🎉 All four parts built!</strong><button onclick="showTab('practice')" class="mt-3 rounded-xl bg-amber-400 text-emerald-950 px-5 py-2 font-black">Practice posture 🪑</button>`;}else{f.className='mt-4 rounded-2xl bg-rose-100 border-2 border-rose-300 p-4 text-center text-rose-900';f.innerHTML='<strong>Almost! The order is not quite right.</strong><br><span class="text-sm">Tap a green block to remove it, or reset.</span>';}}
+
+    function practice(name,reckoning,text,btn){document.querySelectorAll('.practice-btn').forEach(b=>b.className='practice-btn rounded-2xl bg-white border-2 border-slate-200 p-5 font-black');btn.className='practice-btn rounded-2xl bg-emerald-50 border-2 border-emerald-500 p-5 font-black';const r=document.getElementById('practiceResult');r.classList.remove('hidden');r.innerHTML=`<strong class="text-amber-300">${name} • ${reckoning}</strong><p class="mt-2">${text}</p>`; if(!r.dataset.done){r.dataset.done='1';award(2,'You completed a Salah posture lesson!');}}
+
+    const quiz=[
+      {e:'☝️',q:'Which finger do we point during Tashahhud?',a:['Left pinky','Right index finger','Both thumbs','Right middle finger'],c:1,x:'We raise the right index finger (tawhid).'},
+      {e:'🌅',q:'How many times do we sit for Tashahhud in Fajr?',a:['Once, at the end','Twice','Three times','Never'],c:0,x:'Fajr has 2 Rak’ahs, so there is one final sitting.'},
+      {e:'🌇',q:'In Maghrib, after which Rak’ah do we stand after the first Tashahhud?',a:['After the 1st','After the 2nd','After the 3rd','After every Rak’ah'],c:1,x:'Sit after the 2nd Rak’ah, then stand for the 3rd.'},
+      {e:'🤲',q:'What does “At-tahiyyatu lillahi” mean?',a:['Peace upon the Prophet','All greetings belong to Allah','Allah is the Greatest','Peace be upon us'],c:1,x:'It means all greetings and honor belong to Allah.'},
+      {e:'🕌',q:'What do we add in the Final Tashahhud?',a:['Surah Al-Fatihah','Salawat and Du’a','Adhan','Nothing'],c:1,x:'In the final sitting we recite Salawat and Du’a, then Tasleem.'}
+    ];
+    let qi=0,answered=false;
+    function renderQuiz(){answered=false;const q=quiz[qi];document.getElementById('quizCounter').textContent=`${qi+1} / ${quiz.length}`;document.getElementById('quizEmoji').textContent=q.e;document.getElementById('quizQuestion').textContent=q.q;document.getElementById('quizResult').classList.add('hidden');const o=document.getElementById('quizOptions');o.innerHTML='';q.a.forEach((x,i)=>o.insertAdjacentHTML('beforeend',`<button onclick="answerQuiz(${i},this)" class="quiz-option rounded-2xl border-2 border-slate-200 bg-white p-4 text-left font-black hover:border-emerald-400">${String.fromCharCode(65+i)}. ${x}</button>`));}
+    function answerQuiz(i,btn){if(answered)return;answered=true;const q=quiz[qi],r=document.getElementById('quizResult');r.classList.remove('hidden');document.querySelectorAll('.quiz-option').forEach(b=>b.disabled=true);if(i===q.c){btn.className='rounded-2xl border-2 border-emerald-500 bg-emerald-100 p-4 text-left font-black text-emerald-950';r.className='text-center mt-5 font-black text-emerald-700';r.innerHTML=`✅ ${q.x}<br><button onclick="nextQuiz()" class="mt-3 rounded-xl bg-emerald-700 text-white px-6 py-2">Next ➡️</button>`;award(1,'Correct answer!');}else{btn.className='rounded-2xl border-2 border-rose-400 bg-rose-100 p-4 text-left font-black text-rose-950';r.className='text-center mt-5 font-black text-amber-800';r.innerHTML=`💡 ${q.x}<br><button onclick="nextQuiz()" class="mt-3 rounded-xl bg-amber-400 text-emerald-950 px-6 py-2">Continue ➡️</button>`;}}
+    function nextQuiz(){if(qi<quiz.length-1){qi++;renderQuiz()}else{document.getElementById('quizOptions').innerHTML='';document.getElementById('quizResult').innerHTML='<div class="text-5xl my-3">🏆🕌⭐</div><h3 class="text-2xl text-emerald-950">Masha’Allah, Tashahhud Champion!</h3><button onclick="qi=0;renderQuiz()" class="mt-4 rounded-xl bg-emerald-700 text-white px-6 py-3 font-black">Practice again</button>';toast('Quest complete','May Allah accept your learning!');}}
+
+    function resetProgress(){if(confirm('Reset all stars and memorization progress?')){stars=0;parts.forEach(p=>p.repeat=0);qi=0;save();renderParts();renderQuiz();toast('Progress reset','Ready for a fresh start!');}}
+    window.onload=()=>{save();renderParts();renderQuiz();loadBuilder();};
+  </script>
+</body>
+</html>
